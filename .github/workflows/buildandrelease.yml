@@ -6,9 +6,9 @@ run-name: "Build and Release: ${{ inputs.release }}${{ inputs.moduleforge_versio
 # rather than PSGallery, so unreleased ModuleForge prereleases get a real build and buildTest run.
 #
 # Setup:
-#   - Reading ModuleForge: the ModuleForge package belongs to another repo, so GITHUB_TOKEN can only read it once
-#     this repo is granted access. ModuleForge package > Package settings > Manage Actions access > add
-#     moduleforge.test.astrocontroltower with the Read role.
+#   - Reading ModuleForge: the ModuleForge package belongs to another repo, so it's read with the MF_FEED_TOKEN_1 secret,
+#     a classic token with read:packages only. The same token reads AstroWeather, and MF_FEED_TOKEN_2 reads AstroCmdletsAZD
+#     from Azure Artifacts. See BuildRepositories.psd1.
 #   - Auto-trigger: ModuleForge's Build and Release starts this workflow, as it starts ModuleForge.Test.Public's, with
 #     moduleforge_version set to the version it just published and downstream_trigger to automatic (needs the
 #     TEST_PUBLIC_DISPATCH_TOKEN secret in the ModuleForge repo). The other inputs use their defaults, so the run is a
@@ -272,7 +272,14 @@ jobs:
         env:
           DEPENDENCY_SOURCE: ${{ github.event.inputs.dependency_source || 'github-packages-prerelease' }}
           MODULEFORGE_REQUESTED: ${{ github.event.inputs.moduleforge_version }}
-          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          #ModuleForge is read with the feed token, as this repository tests supplying one rather than relying on its own
+          GH_TOKEN: ${{ secrets.MF_FEED_TOKEN_1 }}
+          #The token of each feed in BuildRepositories.psd1 that needs one. A secret that isn't set does nothing
+          MF_FEED_TOKEN_1: ${{ secrets.MF_FEED_TOKEN_1 }}
+          MF_FEED_TOKEN_2: ${{ secrets.MF_FEED_TOKEN_2 }}
+          MF_FEED_TOKEN_3: ${{ secrets.MF_FEED_TOKEN_3 }}
+          MF_FEED_TOKEN_4: ${{ secrets.MF_FEED_TOKEN_4 }}
+          MF_FEED_TOKEN_5: ${{ secrets.MF_FEED_TOKEN_5 }}
         run: |
           $VerbosePreference = 'Continue'
           $resourceGet = Get-Module -ListAvailable -Name Microsoft.PowerShell.PSResourceGet | Sort-Object -Property Version -Descending | Select-Object -First 1
@@ -312,7 +319,7 @@ jobs:
             $selected = Find-PSResource @findSplat | Sort-Object -Property Version -Descending | Select-Object -First 1
             if(-not $selected){ Start-Sleep -Seconds 10 }
           }
-          if(-not $selected){ throw '❌ ModuleForge not found on GitHub Packages. Has this repo been granted Read access to the ModuleForge package?' }
+          if(-not $selected){ throw '❌ ModuleForge not found on GitHub Packages. Can the MF_FEED_TOKEN_1 secret read the ModuleForge package, and has it expired?' }
           $selected | Install-PSResource -Credential $credential -TrustRepository -AcceptLicense -Quiet -ErrorAction Stop
           #GitHub Packages lowercases the package id, so fix the folder casing or Import-Module ModuleForge fails on Linux
           ($env:PSModulePath -split [IO.Path]::PathSeparator).ForEach{
@@ -332,12 +339,19 @@ jobs:
           import-module Microsoft.PowerShell.PSResourceGet
           import-module ModuleForge -RequiredVersion $moduleForgeVersion
           #What the release's record is made with. An older ModuleForge stops the run here, before anything is built
-          foreach($command in 'New-MFReleaseSbom','New-MFReleaseIdentity'){ if(!(Get-Command -Name $command -Module ModuleForge -ErrorAction Ignore)){ throw "❌ ModuleForge $($installed.Version) has no $command, which this workflow needs. Set the ModuleForge pin in BuildDependencies.psd1 to allow 1.7.0 or newer" } }
+          foreach($command in 'New-MFReleaseSbom','New-MFReleaseIdentity'){ if(!(Get-Command -Name $command -Module ModuleForge -ErrorAction Ignore)){ throw "❌ ModuleForge $($selected.Version) has no $command, which this workflow needs. Set the ModuleForge pin in BuildDependencies.psd1 to allow 1.7.0 or newer" } }
           $moduleList = @('Microsoft.PowerShell.PSResourceGet','ModuleForge')
           get-module $moduleList|Select-object Name,@{name='version';expression={if($_.PrivateData.PSData.Prerelease){"$($_.Version)-$($_.PrivateData.PSData.Prerelease)"}else{"$($_.Version)"}}}|Format-Table
 
       - name: Save dependencies #What the module depends on, from BuildDependencies.psd1, into this run's own folder, so nothing the runner already has stands in
         shell: pwsh
+        env:
+          #The token of each feed in BuildRepositories.psd1 that needs one. A secret that isn't set does nothing
+          MF_FEED_TOKEN_1: ${{ secrets.MF_FEED_TOKEN_1 }}
+          MF_FEED_TOKEN_2: ${{ secrets.MF_FEED_TOKEN_2 }}
+          MF_FEED_TOKEN_3: ${{ secrets.MF_FEED_TOKEN_3 }}
+          MF_FEED_TOKEN_4: ${{ secrets.MF_FEED_TOKEN_4 }}
+          MF_FEED_TOKEN_5: ${{ secrets.MF_FEED_TOKEN_5 }}
         run: |
           $VerbosePreference = 'Continue'
           #Each module at the version the file pins, from the repository it names. The step stops if one came from
@@ -526,7 +540,8 @@ jobs:
             new-item -itemType Directory -path $repositoryPath
           }
           register-mfLocalPsResourceRepository -path $repositoryPath
-          publish-psresource -repository LocalTestRepository -path $psd1Ref
+          #This repository holds only this module, so what it requires isn't there. The Save dependencies step found each one
+          publish-psresource -repository LocalTestRepository -path $psd1Ref -SkipDependenciesCheck
 
           $nuRef = (get-childItem -path $repositoryPath -recurse -filter *.nupkg).fullname
           if($nuRef)
@@ -772,6 +787,13 @@ jobs:
 
       - name: Install the build tools #The bootstrap, as in the build job: Pester and the other build tools, at their pins. Then the repository policy in BuildRepositories.psd1 applies
         shell: pwsh
+        env:
+          #The token of each feed in BuildRepositories.psd1 that needs one. A secret that isn't set does nothing
+          MF_FEED_TOKEN_1: ${{ secrets.MF_FEED_TOKEN_1 }}
+          MF_FEED_TOKEN_2: ${{ secrets.MF_FEED_TOKEN_2 }}
+          MF_FEED_TOKEN_3: ${{ secrets.MF_FEED_TOKEN_3 }}
+          MF_FEED_TOKEN_4: ${{ secrets.MF_FEED_TOKEN_4 }}
+          MF_FEED_TOKEN_5: ${{ secrets.MF_FEED_TOKEN_5 }}
         run: |
           $VerbosePreference = 'Continue'
           #Installing runs none of their code. Only the build test does. ModuleForge is left out, as this job never uses it,
@@ -782,6 +804,13 @@ jobs:
 
       - name: Save dependencies #Again, on this machine, and check they are the ones the package's manifest says it was built with
         shell: pwsh
+        env:
+          #The token of each feed in BuildRepositories.psd1 that needs one. A secret that isn't set does nothing
+          MF_FEED_TOKEN_1: ${{ secrets.MF_FEED_TOKEN_1 }}
+          MF_FEED_TOKEN_2: ${{ secrets.MF_FEED_TOKEN_2 }}
+          MF_FEED_TOKEN_3: ${{ secrets.MF_FEED_TOKEN_3 }}
+          MF_FEED_TOKEN_4: ${{ secrets.MF_FEED_TOKEN_4 }}
+          MF_FEED_TOKEN_5: ${{ secrets.MF_FEED_TOKEN_5 }}
         run: |
           $VerbosePreference = 'Continue'
           #The build test imports the module, so it needs every module it depends on. Saved as the build job saved them:

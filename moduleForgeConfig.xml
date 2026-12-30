@@ -67,16 +67,49 @@
       <S N="guid">558f4377-3c96-4ebb-ab66-606c1851582e</S>
       <S N="moduleforgeVersion">1.7.0</S>
       <S N="iconUri"></S>
-      <Nil N="requiredModules" />
-      <Nil N="ExternalModuleDependencies" />
-      <S N="DefaultCommandPrefix"></S>
-      <Nil N="PrivateData" />
-      <Obj N="pesterAdditionalRunners" RefId="5">
+      <Obj N="requiredModules" RefId="5">
         <TN RefId="2">
-          <T>System.String[]</T>
+          <T>System.Object[]</T>
           <T>System.Array</T>
           <T>System.Object</T>
         </TN>
+        <LST>
+          <Obj RefId="6">
+            <TN RefId="3">
+              <T>System.Collections.Hashtable</T>
+              <T>System.Object</T>
+            </TN>
+            <DCT>
+              <En>
+                <S N="Key">ModuleVersion</S>
+                <S N="Value">1.0.0</S>
+              </En>
+              <En>
+                <S N="Key">ModuleName</S>
+                <S N="Value">AstroWeather</S>
+              </En>
+            </DCT>
+          </Obj>
+          <Obj RefId="7">
+            <TNRef RefId="3" />
+            <DCT>
+              <En>
+                <S N="Key">ModuleVersion</S>
+                <S N="Value">1.0.1</S>
+              </En>
+              <En>
+                <S N="Key">ModuleName</S>
+                <S N="Value">AstroCmdletsAZD</S>
+              </En>
+            </DCT>
+          </Obj>
+        </LST>
+      </Obj>
+      <Nil N="ExternalModuleDependencies" />
+      <S N="DefaultCommandPrefix"></S>
+      <Nil N="PrivateData" />
+      <Obj N="pesterAdditionalRunners" RefId="8">
+        <TNRef RefId="1" />
         <LST />
       </Obj>
     </MS>

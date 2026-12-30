@@ -32,4 +32,13 @@
         version = '[1.25.0, 2.0.0)'
         repository = 'PSGallery'
     }
+    #What this module depends on, one from each private feed. Prereleases, so pinned exactly
+    'AstroWeather' = @{
+        version = '1.0.0-prev001'
+        repository = 'GitHubAstro'
+    }
+    'AstroCmdletsAZD' = @{
+        version = '1.0.1-prev089'
+        repository = 'AzureAstro'
+    }
 }
