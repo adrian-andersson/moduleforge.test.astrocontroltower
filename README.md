@@ -13,7 +13,11 @@ This is a test module for [ModuleForge](https://github.com/adrian-andersson/Modu
 
 ## Its feeds
 
-AstroWeather comes from GitHub Packages and AstroCmdletsAZD from Azure Artifacts, as [BuildRepositories.psd1](BuildRepositories.psd1) declares. Each needs a read-only token, in the repository's secrets: `MF_FEED_TOKEN_1` for GitHub, which also reads ModuleForge, and `MF_FEED_TOKEN_2` for Azure Artifacts. The unit tests use stand-ins for both modules, so they need neither.
+AstroWeather comes from GitHub Packages and AstroCmdletsAZD from Azure Artifacts, as [BuildRepositories.psd1](BuildRepositories.psd1) declares. Each needs a read-only token, in the repository's secrets: `MF_FEED_TOKEN_1` for GitHub, which also reads ModuleForge, and `MF_FEED_TOKEN_2` for Azure Artifacts. The unit tests use stand-ins for both modules. They're still saved from their feeds before each Pester run, as `testDependencies` is `All`, which checks where each came from.
+
+## Its repository policy
+
+`Strict`: only the build tools come from PSGallery, where every other module came from is checked before any of it runs, and a module that arrives while the build test runs fails it.
 
 ## Working on it
 

@@ -3,11 +3,10 @@
 # scripts/Get-MFBuildRepository.ps1 reads both files and names anything that breaks the rules.
 #
 # Policy:
-#   'Default'     everything may come from PSGallery, MAR or a feed declared here
-#   'SemiStrict'  the build tools may come from PSGallery, so a hosted runner builds with no setup. Everything
-#                 the module depends on, or its tests load, comes from MAR or a feed declared here
-#   'Strict'      nothing comes from PSGallery. The build tools come from a feed declared here, or are already
-#                 on the runner
+#   'Default'  everything may come from PSGallery, MAR or a feed declared here
+#   'Strict'   the build tools may come from PSGallery, so a hosted runner builds with no setup. Everything the
+#              module depends on, or its tests load, comes from MAR or a feed declared here. Where each came
+#              from is checked, and a module that arrives while the build test runs fails it
 # The build tools are ModuleForge, Pester, PSScriptAnalyzer, Microsoft.PowerShell.PlatyPS,
 # Microsoft.PowerShell.SecretManagement and Microsoft.PowerShell.PSResourceGet.
 #
@@ -31,7 +30,7 @@
 # GitHubAstro has AstroWeather, and AzureAstro has AstroCmdletsAZD. GitHubAstro's token also reads ModuleForge itself
 # in Build and Release, so this repository supplies every token it reads packages with.
 @{
-    Policy = 'SemiStrict'
+    Policy = 'Strict'
     Feeds  = @(
         @{ Name = 'GitHubAstro'; Uri = 'https://nuget.pkg.github.com/adrian-andersson/index.json'; Token = 'MF_FEED_TOKEN_1'; Expires = '2027-01-28' }
         @{ Name = 'AzureAstro'; Uri = 'https://pkgs.dev.azure.com/anderss/_packaging/psPackages/nuget/v3/index.json'; Token = 'MF_FEED_TOKEN_2' }
