@@ -63,9 +63,9 @@ jobs:
     runs-on: windows-latest #Only Windows can sign PowerShell scripts
     permissions:
       contents: read #Checkout, for the scripts
-    #An environment keeps the key to this job, and to the branches it allows. Make it, put the two secrets in it, then
-    #uncomment this
-    #environment: signing
+    #An environment keeps the key to this job, and to the branches it allows. This one allows only main, and has a
+    #self-signed certificate made for testing SimpleSign
+    environment: signing
     outputs:
       release: ${{ steps.record.outputs.release }}
     steps:
