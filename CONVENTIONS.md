@@ -18,6 +18,7 @@ This file is yours to change, apart from the Project facts block below, which Mo
 | Function names | Start with `CT` after the hyphen, as in `Get-CTThing`. `New-MFFunction` writes it in |
 | Tests | Beside each function, as `Verb-Noun.Tests.ps1` |
 | CI | GitHub Actions |
+| Signing | Build and Release signs each stable release. Prereleases aren't signed |
 | Releases | Build and Release releases only from `main`, and stops on any other branch. A dry run works from any branch |
 | Workflows | Pester, lint and Build and Release, with `BuildTest`, `ProjectRules`, `ReleaseHandover` |
 | Pester runs on | Linux, with coverage, where a failing test fails the check |
