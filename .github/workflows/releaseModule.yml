@@ -295,8 +295,7 @@ jobs:
           MF_FEED_TOKEN_5: ${{ secrets.MF_FEED_TOKEN_5 }}
         run: |
           $VerbosePreference = 'Continue'
-          #ModuleForge is left out, as this job never uses it, and -Bootstrap alone would take it from PSGallery
-          $tools = ./scripts/Install-MFBuildDependencies.ps1 -Bootstrap -Name Pester,PSScriptAnalyzer
+          $tools = ./scripts/Install-MFBuildDependencies.ps1 -Bootstrap -Exclude ModuleForge
           $tools|Format-Table
           "PESTER_VERSION=$(($tools | Where-Object Name -eq 'Pester').ModuleVersion)" >> $env:GITHUB_ENV
           $savePath = Join-Path -Path $env:RUNNER_TEMP -ChildPath 'mfModules'
